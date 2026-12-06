@@ -39,9 +39,9 @@ in Dimension Five and Above}}
 
 \author{Lluis Eriksson\\[4pt]
 \small Independent Researcher, \"Ostersund, Sweden\\[-1pt]
-\small \texttt{editor@airr.science}\\[4pt]
+\small \texttt{lluiseriksson@gmail.com} $\,\cdot\,$ \texttt{editor@airr.science}\\[4pt]
 \small AIRR Record: \href{https://airr.science/papers/ARR-2026-0DZQ2WNKPW8GCTPA/}{\texttt{ARR-2026-0DZQ2WNKPW8GCTPA} (v2)}\\
-\footnotesize Code \& Verification: \href{https://github.com/lluiseriksson/orthogonal-povm-born-rigidity-v2}{\texttt{github.com/lluiseriksson/orthogonal-povm-born-rigidity-v2}} (\texttt{v1.0.0})}
+\footnotesize Code \& Verification: \href{https://github.com/lluiseriksson/orthogonal-povm-born-rigidity-v2}{\texttt{github.com/lluiseriksson/orthogonal-povm-born-rigidity-v2}} (\texttt{v1.0.1})}
 
 \date{December 6, 2026}
 
@@ -302,7 +302,7 @@ Applying~\eqref{eq:qH-norm} to the traceless operator $H = A - \rho$ gives
 \]
 The triangle inequality $\|f - q_\rho\|_{L^2} \le \|f - q_A\|_{L^2} + \|q_A - q_\rho\|_{L^2}$ yields~\eqref{eq:positivity}.
 
-Finally, to see sharpness of the exponent $2/(d+1)$, take $A_\eta = \operatorname{diag}(-\eta, \frac{1+\eta}{d-1}, \dots, \frac{1+\eta}{d-1})$ for small $\eta \in (0, 1/2)$ and $f_\eta(x) := \max(0, q_{A_\eta}(x)) \in [0,1]$. Then $q_{A_\eta}(x) = M - (\eta + M)p_1$ is exact, so $\|f_\eta - q_{A_\eta}\|_{L^2} = \Theta_d(\eta^{(d+1)/2})$, whereas for any $\sigma \in \mathcal{D}_d$, $\langle e_1, (\sigma - A_\eta) e_1 \rangle \ge \eta$ implies $\|q_{A_\eta} - q_\sigma\|_{L^2} \ge c_d \eta$, so $\dist_{L^2}(f_\eta, \Bpos) = \Theta_d(\eta) = \Theta_d(\|f_\eta - q_{A_\eta}\|_{L^2}^{2/(d+1)})$.
+Finally, to see sharpness of the exponent $2/(d+1)$ in every dimension $d \ge 2$, take $A_\eta = \operatorname{diag}(-\eta, \frac{1+\eta}{d-1}, \dots, \frac{1+\eta}{d-1})$ for small $\eta \in (0, 1/2)$ and define $f_\eta(x) := \min(1, \max(0, q_{A_\eta}(x))) \in [0,1]$. Since $q_{A_\eta}(x) = M - (\eta + M)p_1$ with $M = (1+\eta)/(d-1)$, for $d \ge 3$ we have $M \le 3/4 < 1$ so $f_\eta = \max(0, q_{A_\eta})$ directly and $\|f_\eta - q_{A_\eta}\|_{L^2}^2 = \frac{2\eta^{d+1}}{d(d+1)(\eta+M)^{d-1}} = \Theta_d(\eta^{d+1})$. At $d = 2$, $M = 1 + \eta > 1$, and the upper cap $\{p_1 < \eta/(1+2\eta)\}$ contributes $\int_0^{\eta/(1+2\eta)} (\eta - (1+2\eta)p_1)^2\,dp_1 = \frac{\eta^3}{3(1+2\eta)}$, equal to the lower cap, so $\|f_\eta - q_{A_\eta}\|_{L^2} = \Theta_d(\eta^{(d+1)/2})$ holds for all $d \ge 2$. In particular, $\delta_\eta := \dist_{L^2}(f_\eta, \Baff) \le \|f_\eta - q_{A_\eta}\|_{L^2} = O_d(\eta^{(d+1)/2})$. Conversely, for any $\sigma \in \mathcal{D}_d$, $\langle e_1, (\sigma - A_\eta) e_1 \rangle \ge \eta$ gives $\|q_{A_\eta} - q_\sigma\|_{L^2} = \|\sigma - A_\eta\|_2/\sqrt{d(d+1)} \ge \eta/\sqrt{d(d+1)}$, so by the triangle inequality $\dist_{L^2}(f_\eta, \Bpos) \ge \frac{\eta}{\sqrt{d(d+1)}} - \|f_\eta - q_{A_\eta}\|_{L^2} = \Omega_d(\eta) = \Omega_d(\delta_\eta^{2/(d+1)})$ as $\eta \to 0^+$.
 \end{proof}
 
 Next, we show that for bandlimited response fields, averaging over the entire continuous unitary group $U(d)$ can be replaced without any loss by a finite measurement orbit forming a unitary $(2K)$-design~\cite{roy2009}.
@@ -541,7 +541,7 @@ g_k^{\mathrm{simp}}(4)
 Since the right-hand side is strictly increasing in $k$, at $k = 11$ we have
 \[
 g_k^{\mathrm{simp}}(4) \ge \frac{16}{5} - \frac{32768}{1125 \cdot 12 \cdot 13}
-= \frac{131849}{43875} \approx 3.013288 > \frac{22018975}{7340032} = g_6^{\mathrm{simp}}(4) \qquad (\forall k \ge 11).
+= \frac{132208}{43875} \approx 3.013288 > \frac{22018975}{7340032} = g_6^{\mathrm{simp}}(4) \qquad (\forall k \ge 11).
 \]
 Direct exact rational evaluation of $g_k^{\mathrm{simp}}(4)$ on the remaining nine degrees $2 \le k \le 10$ (machine-checked in Lean~4) confirms $g_k^{\mathrm{simp}}(4) \ge g_6^{\mathrm{simp}}(4) = 22018975/7340032$ for every $k \in \{2,\dots,10\}$, with strict inequality for $k \neq 6$ (the three smallest values are $g_6 = 22018975/7340032 \approx 2.99985$, $g_4 = 1563/512 \approx 3.05273$, and $g_3 = 49/16 = 3.0625$).
 \end{itemize}
@@ -617,7 +617,7 @@ For all $k \ge 99$, $\frac{9}{5} - \frac{C_{\mathrm{tail}}}{k+1} \ge \frac{9}{5}
 $d$ & $\gamma^{\mathrm{ONB}}(d)$ & $\gamma^{\mathrm{simp}}(d)$ (argmin $k$) & $N \ge d+2$ ceiling & Optimal $N^*(d)$ & Global maximizer in $\Fd$ \\
 \midrule
 $2$ & $0$ (odd $k$) & $9/16 = 0.5625$ ($k=4$) & oscillatory & --- & ONB fails; trine beats ONB \\
-$3$ & $3/2 = 1.5$ & $77/45 \approx 1.7111$ ($k=4$) & $9/N$ ($9/6=1.5$) & $N^*(3) = 5$ & $F_{3,5}^\star$: $1.7466 < \Gamma_3 \le 1.8$ \\
+$3$ & $3/2 = 1.5$ & $77/45 \approx 1.7111$ ($k=4$) & $9/N$ ($9/6=1.5$) & $N^*(3) = 5$ & $F_{3,5}^\star$: $1.74657 < \Gamma_3 \le 1.8$ \\
 $4$ & $14/5 = 2.8$ & $22018975/7340032 \approx 2.99985$ ($k=6$) & $16/N \le 8/3$ & $N^*(4) = 5$ & \textbf{Unique:} regular $5$-simplex \\
 $5$ & $4$ & $g_3^{\mathrm{simp}} = 2416/625 = 3.8656$ ($k=3$) & $25/N \le 25/7$ & $N^*(5) = 5$ & \textbf{Unique:} ONB ($\Gamma_5 = 4$) \\
 $6$ & $36/7 \approx 5.1429$ & $g_3^{\mathrm{simp}} = 43/9 \approx 4.7778$ ($k=3$) & $36/N \le 9/2$ & $N^*(6) = 6$ & \textbf{Unique:} ONB ($\Gamma_6 = 36/7$) \\
@@ -687,14 +687,14 @@ For every $d \ge 3$ this first-order slope is strictly negative, showing that in
 \end{remark}
 
 \subsection{Operational Scope}
-The inverse stability inequalities~\eqref{eq:inverse} and~\eqref{eq:positivity} assume the complex projective event space $\CP^{d-1}$, rank-one effects, the homogeneous scaling rule $p(wP_x) = w f(x)$, and normalization over the full $U(d)$-orbit (or a finite unitary $(2K)$-design on $\mathcal{H}_{\le K}$ by Proposition~\ref{prop:unitary-design}). They do not derive Hilbert space, L\"uders state update, tensor-product composition, relativistic causality, or intrinsic randomness. Note also that while Theorem~\ref{thm:positivity} repairs finite $L^2$ defects to a physical density operator $\rho \in \mathcal{D}_d$, the sharp dimensional H\"older exponent $2/(d+1)$ degrades in high dimension unless additional regularity (such as a uniform $L^\infty$ or bandlimited norm bound) is assumed on $f$.
+The inverse stability inequalities~\eqref{eq:inverse} and~\eqref{eq:positivity} assume the complex projective event space $\CP^{d-1}$, rank-one effects, the homogeneous scaling rule $p(wP_x) = w f(x)$, and normalization over the full $U(d)$-orbit (or a finite unitary $(2K)$-design on $\mathcal{H}_{\le K}$ by Proposition~\ref{prop:unitary-design}). They do not derive Hilbert space, L\"uders state update, tensor-product composition, relativistic causality, or intrinsic randomness. Note also that Theorem~\ref{thm:positivity} assumes $0 \le f(x) \le 1$ (the natural ray-probability bound for projective $w=1$ events); if an overcomplete seed ($w = d/N < 1$) only enforces $0 \le f(x) \le B$ (e.g.\ $B = N/d$), the identical proof yields $\Tr(A_0^2) \le B^2 d(d+1)/4$ and the rescaled repair bound $\delta + B^{(d-1)/(d+1)}(d-1)\delta^{2/(d+1)}$. In either case, the sharp dimensional H\"older exponent $2/(d+1)$ degrades in high dimension unless additional regularity (such as a uniform $L^\infty$ or bandlimited norm bound) is assumed on $f$.
 
 \section{Formal Verification, Symbolic Replay, and Reproducibility}
 \label{sec:repro}
 
 All code, Lean~4 proofs, exact certificates, figures, and continuous-integration tests are permanently archived in the public MIT repository
 \begin{center}
-\url{https://github.com/lluiseriksson/orthogonal-povm-born-rigidity-v2} \quad (release tag \texttt{v1.0.0})
+\url{https://github.com/lluiseriksson/orthogonal-povm-born-rigidity-v2} \quad (release tag \texttt{v1.0.1})
 \end{center}
 and permanently linked from the canonical AIRR record:
 \begin{center}\url{https://airr.science/papers/ARR-2026-0DZQ2WNKPW8GCTPA/}\end{center}

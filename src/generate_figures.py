@@ -150,7 +150,7 @@ def make_figure2() -> dict:
     ax1.plot(ds, gamma_simp_ub, "-s", color="#b03a2e", lw=1.8, ms=4.5, label=r"Regular $(d+1)$-simplex ($g_{k_*}^{\mathrm{simp}}$)")
     ax1.plot(ds[1:], ceil_n_d2[1:], "--^", color="#5d6d7e", lw=1.4, ms=4.0, label=r"$N \geq d+2$ ceiling $d^2/(d+2)$")
     ax1.scatter([3], [1.74657503], color="#1e8449", marker="*", s=130, zorder=8,
-                edgecolors="black", lw=0.5, label=r"$d=3, N=5$ witness $F_{3,5}^\star$ ($1.7466$)")
+                edgecolors="black", lw=0.5, label=r"$d=3, N=5$ witness $F_{3,5}^\star$ ($\approx 1.7466$)")
 
     ax1.set_title(r"(a) Exact phase transition across dimension $d$", pad=7, fontweight="bold")
     ax1.set_xlabel(r"Hilbert-space dimension $d$")

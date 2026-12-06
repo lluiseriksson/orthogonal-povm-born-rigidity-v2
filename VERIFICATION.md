@@ -1,6 +1,6 @@
 # Verification Report — ARR-2026-0DZQ2WNKPW8GCTPA (v2)
 
-- **Repository:** `https://github.com/lluiseriksson/orthogonal-povm-born-rigidity-v2` (`v1.0.0`)
+- **Repository:** `https://github.com/lluiseriksson/orthogonal-povm-born-rigidity-v2` (`v1.0.1`)
 - **Canonical AIRR Page:** `https://airr.science/papers/ARR-2026-0DZQ2WNKPW8GCTPA/`
 
 ## 1. Standalone Zero-Mathlib Lean 4.36.0 Formalization

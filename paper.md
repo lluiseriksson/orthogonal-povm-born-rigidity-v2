@@ -2,7 +2,7 @@
 
 **Author:** Lluis Eriksson (Independent Researcher, Östersund, Sweden — `editor@airr.science`)  
 **AIRR Record:** `ARR-2026-0DZQ2WNKPW8GCTPA` (v2) — https://airr.science/papers/ARR-2026-0DZQ2WNKPW8GCTPA/  
-**Code & Verification:** https://github.com/lluiseriksson/orthogonal-povm-born-rigidity-v2 (`v1.0.0`)
+**Code & Verification:** https://github.com/lluiseriksson/orthogonal-povm-born-rigidity-v2 (`v1.0.1`)
 
 ## Abstract
 

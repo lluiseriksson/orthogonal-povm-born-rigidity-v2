@@ -165,6 +165,7 @@ def verify_d4_global_optimum() -> dict:
     k0 = 11
     b_11 = Fraction(2, 2 * k0 + 3) / (Fraction(15, 16) ** 2) * (Fraction(1, k0 + 1) + Fraction(1, k0 + 2))
     lb_11 = Fraction(16, 5) * (1 - 4 * b_11)
+    assert lb_11 == Fraction(132208, 43875)
     assert lb_11 > target
     gamma_onb_4 = Fraction(14, 5)
     ceil_n6_4 = Fraction(16, 6)

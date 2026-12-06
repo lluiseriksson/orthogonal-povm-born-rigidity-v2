@@ -42,4 +42,11 @@ jobs:
           LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean > axioms.log
           cat axioms.log
           ! grep -iE "sorry|native_decide|Lean\.ofReduceBool|Lean\.trustCompiler" axioms.log
-          ! grep -iE "\bsorry\b|\bnative_decide\b|\baxiom\b" BornRigidity.lean
+          python3 -c '
+import re, pathlib
+txt = pathlib.Path("BornRigidity.lean").read_text(encoding="utf-8")
+txt = re.sub(r"/-.*?-/", "", txt, flags=re.S)
+txt = re.sub(r"--.*", "", txt)
+assert not re.search(r"\b(sorry|admit|native_decide|axiom)\b", txt), "Forbidden token in Lean code!"
+print("CLEAN LEAN CODE CHECK PASSED (0 sorry/admit/native_decide/axiom)")
+'
