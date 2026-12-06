@@ -1,0 +1,45 @@
+name: Verification CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  lean4-and-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install sympy numpy matplotlib pytest
+
+      - name: Run zero-float AST audit, exact verification, figures, and pytest
+        run: |
+          python src/ast_zero_float_audit.py
+          python src/exact_verify.py
+          python src/generate_figures.py
+          pytest -W error -v
+
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Compile Lean 4.36.0 formalization and audit axioms
+        run: |
+          cd lean
+          lean --version
+          lean -DwarningAsError=true -o BornRigidity.olean BornRigidity.lean
+          LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean > axioms.log
+          cat axioms.log
+          ! grep -iE "sorry|native_decide|Lean\.ofReduceBool|Lean\.trustCompiler" axioms.log
+          ! grep -iE "\bsorry\b|\bnative_decide\b|\baxiom\b" BornRigidity.lean

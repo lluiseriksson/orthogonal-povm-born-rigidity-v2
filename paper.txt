@@ -1,0 +1,1053 @@
+--- Page 1 ---
+Orthogonal Measurements Maximize All-Degree
+Born Rigidity
+among Equal-Trace Rank-One POVM Orbits
+in Dimension Five and Above
+Lluis Eriksson
+Independent Researcher, Östersund, Sweden
+editor@airr.science
+AIRR Record: ARR-2026-0DZQ2WNKPW8GCTPA (v2)
+Code & Verification: github.com/lluiseriksson/orthogonal-povm-born-rigidity-v2 (v1.0.0)
+December 6, 2026
+Abstract
+Underthenoncontextualhomogeneous-responseansatz p(wPx) = wf(x), fixafiniterank-
+one POVM seed F = {(wi,xi)}N i=1 in complex dimension d≥ 2 and rotate it by every unitary
+in U(d). The orbit-normalization operator TF diagonalizes on the projective harmonic
+sectors Hk ⊂L2(CP d−1) with squared singular value gk(F ) = ∑ i,j wiwj Qk,d(|⟨xi,xj ⟩|2),
+where Qk,d(t) = P (d−2,0) k (2t− 1)/ (d+k−2 k ) . Thus the sharp L2 inverse constant off the affine
+trace-one quadratic sector Baff is γ(F )−1/2, with γ(F ) = inf k≥2 gk(F ). For probability-
+valued responses f : CP d−1 → [0, 1], we prove an unconditional quantitative positivity-repair
+estimate to the physical density-operator Born cone B+, distL2 (f,B+) ≤δ + (d− 1)δ2/(d+1)
+(δ = γ(F )−1/2∥TF f − 1∥L2 (U (d))) with sharp exponent 2/(d + 1), and show that any finite
+unitary (2K)-design preserves the exact inverse constant on K-bandlimited responses. Using
+a self-contained contiguous Jacobi identity, we prove |Qk,d(t)|≤ (d−2)!/((k+1)d−2(1−t)d−2)
+for d≥ 3, yielding the effective-outcome ceiling limk→∞gk(F ) = d2/N for outcome-simple
+equal-trace seeds. Combining this ceiling with the forced geometry of minimal (N = d) and
+minimally overcomplete (N = d + 1) tight frames resolves the equal-trace design problem
+across all dimensions d ≥ 3: (i) for every d ≥ 5, orthonormal bases uniquely maximize
+γ(F ) with Γd = d− 6 d+1 ; (ii) in d = 4, the regular 5-simplex uniquely maximizes γ(F ) with
+Γ4 = 22018975/7340032 ≈ 2.99985 > 14/5 = γONB(4), establishing d = 5 as the exact phase-
+transition dimension; (iii) in d = 3, the regular 4-simplex (γ = 77/45 > 3/2) eliminates
+N = 3 and N ≥ 6, while an explicit integer-Bloch Naimark-complement 5-outcome witness
+F ⋆ 3,5 achieves γ(F ⋆ 3,5) ≈ 1.74658 > 77/45, forcing N = 5 for every maximizer in F3.
+Conversely, every weighted complex projective 2-design (including SICs and complete
+MUBs) has g2(F ) = 0 and zero rigidity gap. All algebraic identities, rational spectral
+certificates, and tail bounds are machine-checked in standalone zero-Mathlib Lean 4.36.0
+(16 audited theorems) and an AST-audited zero-float SymPy suite. These results optimize
+one-step response-field normalization and do not derive state update, intrinsic randomness,
+or microscopic dynamics.
+Keywords: Born rule; POVM; complex projective harmonics; Jacobi polynomials; measure-
+ment design; Gleason theorem; inverse stability; positivity repair; Lean 4.
+1 Introduction
+Gleason-type theorems constrain probability assignments on quantum event spaces by requiring
+consistent normalization across a declared family of measurements. For orthonormal projective
+1
+AIRR.SCIENCE  ·  ARR-2026-0DZQ2WNKPW8GCTPA v2  [Mathematical Physics]  6 Dec 2026
+
+--- Page 2 ---
+measurements in complex dimension d ≥ 3, exact normalization forces a quadratic Born
+response [6]. Effect-valued and Parseval-frame extensions enlarge the event family and include
+qubits [2, 3, 1], while local and finite-context variants analyze weakened noncontextuality
+hypotheses [8]. Moretti and Pastorello gave an L2 proof of Gleason’s theorem using generalized
+complex spherical harmonics [9]. These results establish exact form under their respective
+hypotheses; they do not by themselves answer a quantitative measurement-design question:
+among restricted unitarily covariant measurement orbits, which seed measurement most stably
+detects every non-Born component of an arbitrary response field?
+For qubits (d = 2), Caves, Fuchs, Manne, and Renes [3] derived a spherical-harmonic zero
+criterion for several rotationally covariant POVM families and identified both trine rigidity
+and tetrahedral non-Born harmonics. Quantitative inversion replaces the binary question “is
+a harmonic visible?” by the smallest squared singular value over all non-Born degrees. That
+objective differs sharply from quantum state tomography. Tomography reconstructs a density
+operator after assuming Born linearity, whereas the present inverse problem tests a general
+scalar response field containing projective harmonics of every degree k≥ 2. Weighted complex
+projective designs can be universally optimal for potential energy and state tomography [13, 10,
+4, 5, 12] while deliberately annihilating low-degree harmonic modes required for Born rigidity.
+This paper develops and globally optimizes the all-dimensional orbit-normalization op-
+erator on CPd−1 under the noncontextual homogeneous-response ansatz p(wPx) = wf(x).
+The representation-theoretic ingredients—multiplicity-free decomposition of L2(CPd−1), zonal
+reproducing kernels, and Schur orthogonality—are classical and are not presented as a new
+proof of Gleason’s theorem. The new package established here consists of six quantitative
+components:
+1. the exact weighted seed-orbit singular-value formula gk(F ) as an all-degree condition
+number on CPd−1 for every d ≥ 2 and its sharp L2 inverse inequality onto the affine
+trace-one quadratic sector Baff (Theorems 3.1 and 3.3);
+2. an unconditional quantitative positivity-repair estimate controlling the L2 distance from any
+probability-valued response f : CPd−1 → [0, 1] to the physical density-operator Born cone
+B+, with explicit dimensional constant and sharp exponent 2/(d+1) (Theorem 3.4), together
+with exact discretization on finite unitary (2K)-designs for K-bandlimited responses
+(Proposition 3.5);
+3. a completely elementary, self-contained proof of the contiguous normalized Jacobi recurrence
+and the resulting non-asymptotic decay bound |Qk,d(t)|≤ (d− 2)!/((k + 1)d−2(1 −t)d−2)
+for d≥ 3, yielding the effective-outcome ceiling limk→∞gk(F ) = ∑ sβ2 s (Lemma 4.1 and
+Proposition 4.2);
+4. the exact global equal-trace optimizer and uniqueness theorem for every d≥ 5, proving
+Γd = d− 6 d+1 uniquely at orthonormal bases (Theorem 5.2);
+5. the complete resolution of the low-dimensional transition: in d = 4, the regular 5-simplex
+uniquely maximizes γ(F ) with exact gap Γ4 = 22018975/7340032 > 14/5 (Theorem 5.4);
+in d = 3, the regular 4-simplex has exact gap 77/45 > 3/2, eliminating N = 3 and
+all N ≥ 6, while an explicit integer-Bloch Naimark-complement 5-outcome witness F⋆ 3,5
+achieves γ(F⋆ 3,5) ≈ 1.74658 > 77/45, forcing N = 5 for every global maximizer in F3
+(Theorem 5.5) and establishing d = 5 as the exact sharp threshold dimension for orthogonal
+optimality;
+6. the projective-design obstruction g2(F ) = 0 (Proposition 6.1) and an explicit first-order
+local analysis of unequal-weight 2D splittings of orthonormal bases (Section 7).
+2
+
+--- Page 3 ---
+The closest literature boundaries are clear. Caves et al. [3] give the binary harmonic-moment
+criterion for specific qubit orbits rather than an all-dimensional quantitative gap or global
+optimizer. Moretti and Pastorello [9] develop L2 complex spherical harmonics for exact Gleason
+frames without a finite seed-orbit singular spectrum. Scott [13], Roy and Scott [10], and Saini
+et al. [12] optimize tomographic frame stability (which is maximized by weighted projective
+2-designs), whereas the all-degree Born-rigidity gap γ(F ) runs over every harmonic degree
+k ≥ 2 and vanishes identically on every 2-design. Cohn, Kumar, and Minton [4, 5] analyze
+sharp configurations and projective simplices for completely monotone potentials; here the
+regular (d + 1)-simplex emerges from rank-d Gram geometry and wins uniquely at d = 4 before
+losing at k = 3 for all d≥ 5.
+All results concern one-step response fields after the complex projective event space and the
+rotated measurement orbit have been specified. They neither identify a microscopic mechanism
+nor rule out deterministic, chaotic, or infinite-dimensional models; such models are constrained
+only when they induce the operational response interface studied here.
+2 Weighted Seed POVMs, Inner Products, and the Orbit Trans-
+form
+Throughout Sections 2 and 3, we fix a finite complex Hilbert-space dimension d ≥ 2. Let
+Xd := CPd−1 carry its unique U(d)-invariant Borel probability measure µ, and let G := U(d)
+carry normalized Haar measure dU.
+Tokeepinner-productconventions uniformacross Cd andL2(Xd,µ), weadopt theconvention
+that both inner products are conjugate-linear in the first slot and linear in the second slot:
+⟨u,v⟩Cd :=
+d∑
+a=1
+uava, ⟨f,g⟩L2(Xd) :=
+∫
+Xd
+f(x) g(x) dµ(x).
+A ray x∈Xd is represented by any unit vector x∈ Cd (∥x∥ = 1), with rank-one orthogonal
+projector Px := |x⟩⟨x| independent of phase. For any A∈ Cd×d, qA(x) := ⟨x,Ax⟩Cd = Tr(APx)
+is well-defined on Xd.
+Definition 2.1 (Weighted rank-one seed). A weighted rank-one POVM seed in dimension
+d≥ 2 is a finite family
+F = {(wi,xi)}N i=1, wi > 0,
+N∑
+i=1
+wiPxi = Id.
+It is equal trace if wi = d/N for every i ∈ {1,...,N}. It is outcome-simple if the rays
+x1,...,xN ∈Xd are pairwise distinct (i.e., |⟨xi,xj⟩|< 1 for all i̸= j).
+Taking traces in ∑N i=1 wiPxi = Id gives ∑N i=1 wi = d. The response convention in (1) below
+is homogeneous in the effect scale: the response attached to the rank-one effect wPx is written
+wf(x). For unequal weights this homogeneity is a substantive modeling hypothesis rather than
+a consequence of normalization alone; within the equal-trace class it fixes a single common
+effect scale d/N for every outcome. Outcome simplicity removes proportional duplicate effects
+w′Px,w′′Px on the same ray, which under homogeneity merely coarsen to (w′ + w′′)Px (see
+Remark 7.1).
+For f ∈L2(Xd,µ), define the orbit-normalization transform TF : L2(Xd,µ) →L2(G,dU) by
+(TFf)(U) :=
+N∑
+i=1
+wif(Uxi), U ∈G. (1)
+Even though point evaluation is undefined on L2 equivalence classes, the pullback by the
+transitive action of G is well-defined and bounded.
+3
+
+--- Page 4 ---
+Lemma 2.2 (Bounded pullback). For fixed x ∈ Xd, the map (Jxf)(U) := f(Ux) defines a
+linear isometry Jx : L2(Xd,µ) →L2(G,dU). Consequently, TF = ∑N i=1 wiJxi is bounded with
+∥TF∥L2(Xd)→L2(G) ≤d.
+Proof. Because G acts transitively on Xd and dU is left-invariant, the pushforward of Haar
+measure under U ↦→Ux is the unique G-invariant probability measure µ. Hence
+∫
+G
+|f(Ux)|2 dU =
+∫
+Xd
+|f(y)|2 dµ(y)
+for every Borel representative of f. This removes dependence on representatives and establishes
+that Jx is an isometry. The triangle inequality and ∑N i=1 wi = d give ∥TF∥≤∑N i=1 wi∥Jxi∥ =
+d.
+Define the affine trace-one quadratic sector (generalized Born sector) and the physical Born
+cone by
+Baff :=
+{
+qA(x) = ⟨x,Ax⟩Cd : A = A∗, Tr A = 1 } , B+ := { qρ ∈Baff : ρ⪰ 0 } .
+For every qA ∈Baff, POVM completeness yields (TFqA)(U) = Tr
+(
+AU(∑ iwiPxi)U∗) = Tr(A) =
+1 identically on G. The inverse problem asks how closely TFf ≈ 1 in L2(G) constrains f to lie
+near Baff—and, when 0 ≤f ≤ 1, near the physical cone B+.
+3 Projective-Harmonic Spectrum, Positivity Repair, and Finite
+Unitary Designs
+For d≥ 2, the left-regular unitary representation (Uh)(x) := h(U−1x) of G = U(d) on L2(Xd,µ)
+admits the classical multiplicity-free orthogonal decomposition into irreducible subspaces [9]:
+L2(Xd,µ) = ˆ∞⨁
+k=0
+Hk, (2)
+whereHk isthespaceofcomplexprojectiveharmonicsofdegreek (highestweight (k, 0,..., 0,−k)
+for U(d)), with dimensions D0,d := dim H0 = 1 and, for every k≥ 1,
+Dk,d := dim Hk =
+(
+d + k− 1
+k
+)2
+−
+(
+d + k− 2
+k− 1
+)2
+= d + 2k− 1 d− 1
+(
+d + k− 2
+k
+)2
+≥ 1. (3)
+In particular, Dk,d ≥ 1 for all d≥ 2 and k≥ 0 (whereas for d = 1, CP 0 is a point and Hk = {0}
+for k ≥ 1, which is why the standing hypothesis d ≥ 2 is essential). Here H0 = C · 1 is the
+constant sector and H1 = {qA0 : A0 = A∗ 0, Tr A0 = 0} is the space of traceless Hermitian
+quadratics (complexified for L2(Xd; C), with real subspace consisting of Hermitian A0).
+Define the normalized Jacobi zonal polynomial for d≥ 2 and k≥ 0:
+Qk,d(t) := P (d−2,0) k (2t− 1) P (d−2,0) k (1) = P (d−2,0) k (2t− 1) (d+k−2 k ) , t∈ [0, 1], (4)
+where P (α,β) k is the Jacobi polynomial normalized by P (α,β) k (1) = (k+α k ) [14]. Note that(d+k−2
+k
+)
+≥ 1 for all d ≥ 2 and k ≥ 0. The reproducing kernel of Hk is the real-valued,
+symmetric, G-invariant kernel
+Kk(x,y) = Dk,dQk,d
+(
+|⟨x,y⟩Cd|2) , fk(x) = ⟨Kk(x,·),fk⟩L2(Xd) (∀fk ∈Hk).
+4
+
+--- Page 5 ---
+Theorem 3.1 (Seed-orbit singular spectrum). Let d≥ 2. For every weighted rank-one seed
+F = {(wi,xi)}N i=1 and every fk ∈Hk,
+∥TFfk∥2 L2(G) = gk(F ) ∥fk∥2 L2(Xd), (5)
+where
+gk(F ) :=
+N∑
+i,j=1
+wiwj Qk,d
+(
+|⟨xi,xj⟩Cd|2) . (6)
+Moreover, images TF (Hk) and TF (Hℓ) are orthogonal in L2(G) for k ̸= ℓ, 0 ≤ gk(F ) ≤ d2,
+g0(F ) = d2, and POVM completeness ∑N i=1 wiPxi = Id is equivalent (given ∑ iwi = d) to
+g1(F ) = 0.
+Proof. Fix k≥ 0 and define the real-valued harmonic mk ∈Hk by mk(y) := ∑N i=1 wiKk(xi,y).
+By G-invariance of Kk, (UKk(xi,·))(y) = Kk(xi,U−1y) = Kk(Uxi,y). Under our inner-product
+convention (linear in the second slot), the reproducing property gives, for every fk ∈Hk and
+U ∈G,
+(TFfk)(U) =
+N∑
+i=1
+wifk(Uxi) =
+N∑
+i=1
+wi⟨Kk(Uxi,·),fk⟩L2(Xd) = ⟨Umk,fk⟩L2(Xd).
+Because Hk is irreducible of dimension Dk,d, Schur orthogonality on the compact group G
+yields
+∥TFfk∥2 L2(G) =
+∫
+G
+|⟨Umk,fk⟩L2(Xd)|2 dU = ∥mk∥2 L2(Xd) Dk,d ∥fk∥2 L2(Xd),
+and matrix coefficients of inequivalent irreducible representations (k ̸= ℓ) are orthogonal in
+L2(G). Expanding ∥mk∥2 L2 by the reproducing property ⟨Kk(xi,·),Kk(xj,·)⟩L2 = Kk(xi,xj) =
+Dk,dQk,d(|⟨xi,xj⟩|2) gives
+∥mk∥2 L2(Xd)
+Dk,d
+=
+N∑
+i,j=1
+wiwjQk,d
+(
+|⟨xi,xj⟩Cd|2) = gk(F ),
+proving (5)–(6) and gk(F ) ≥ 0. Since Qk,d(|⟨x,y⟩|2) = ⟨Kk(x,·)/D1/2 k,d,Kk(y,·)/D1/2 k,d⟩L2 is an
+inner product of unit vectors, |Qk,d(t)|≤ 1 for all t∈ [0, 1], hence gk(F ) ≤ (∑ iwi)2 = d2. At
+k = 0, Q0,d ≡ 1 gives g0(F ) = d2. At k = 1, g1(F ) = 0 ⇐⇒ m1 = 0 ⇐⇒ ∑ iwi Tr(A0Pxi) = 0
+for all traceless Hermitian A0, which holds iff ∑ iwiPxi is a scalar multiple of Id; the trace
+condition ∑ iwi = d fixes that scalar to be 1.
+Definition 3.2 (All-degree and bandlimited Born-rigidity gaps). For a weighted rank-one seed
+F in dimension d≥ 2, define its all-degree Born-rigidity gap and K-bandlimited gap (K ≥ 2) by
+γ(F ) := inf
+k≥2
+gk(F ), γK(F ) := min 2≤k≤K gk(F ). (7)
+Theorem 3.3 (Sharp L2 inverse inequality onto Baff). Let d ≥ 2 and let F be a weighted
+rank-one seed with γ(F ) > 0. Then every real-valued f ∈L2(Xd,µ) satisfies
+distL2(Xd)(f,Baff) ≤γ(F )−1/2 ∥TFf − 1∥L2(G). (8)
+The constant γ(F )−1/2 is sharp, and remains sharp when tested exclusively on continuous
+probability-valued perturbations f : Xd → [0, 1] of the uniform response 1/d.
+5
+
+--- Page 6 ---
+Proof. Decompose f = c + f1 + ∑ k≥2 fk according to (2), with c = ∫ Xd fdµ∈ R and fk ∈Hk
+real-valued (since Kk is real-valued, each orthogonal projection ΠHk commutes with complex
+conjugation). By Theorem 3.1 and TF (1) = d, TF (f1) = 0, orthogonality of {TF (Hk)}k≥0 in
+L2(G) yields
+∥TFf − 1∥2 L2(G) = |dc− 1|2 + ∑
+k≥2
+gk(F ) ∥fk∥2 L2(Xd) = d2|c− 1/d|2 + ∑
+k≥2
+gk(F ) ∥fk∥2 L2(Xd).
+Meanwhile, Baff = 1/d + (H1 ∩L2 R(Xd)), so the unique L2-nearest element of Baff to f is
+qA := 1/d + f1, giving
+distL2(Xd)(f,Baff)2 = |c− 1/d|2 + ∑
+k≥2
+∥fk∥2 L2(Xd).
+Because gk(F ) ≤ d2 for all k, we have 0 < γ(F ) ≤ d2. Comparing term by term gives
+∥TFf − 1∥2 L2(G) ≥γ(F ) distL2(Xd)(f,Baff)2, proving (8).
+For sharpness, fix any k ≥ 2. Since d ≥ 2, Dk,d ≥ 1 by (3), and because Kk(x,y) is
+real-valued, Hk is closed under complex conjugation and therefore contains a real-valued unit
+vector h ∈Hk (∥h∥L2 = 1). By the reproducing property and Cauchy–Schwarz, for every
+x∈Xd,
+|h(x)| = |⟨Kk(x,·),h⟩L2 |≤∥Kk(x,·)∥L2 ∥h∥L2 =
+√
+Kk(x,x) =
+√
+Dk,d.
+Since d≥ 2 implies 1/d≤ 1 − 1/d, setting ft := 1 d + th for any real t with 0 <|t|≤ 1 d √ Dk,d
+produces a continuous probability-valued response ft : Xd → [0, 1] satisfying distL2 (ft,Baff) = |t|
+and ∥TFft−1∥L2(G) = |t|gk(F )1/2. Choosing a sequence kn ≥ 2 with gkn(F ) →γ(F ) establishes
+sharpness.
+A central limitation of (8) alone is that the orthogonal projection qA = 1/d + f1 ∈Baff need
+not correspond to a positive semidefinite density operator A ⪰ 0 when ∥TFf − 1∥L2(G) > 0.
+Our next theorem supplies an explicit, unconditional finite-error positivity repair onto the
+physical Born cone B+.
+Theorem 3.4 (Quantitative positivity repair to the physical Born cone). Let d≥ 2 and let
+f ∈ L2(Xd,µ) satisfy 0 ≤ f(x) ≤ 1 for µ-almost every x ∈ Xd. Let qA = 1/d + f1 ∈Baff
+(A = A∗, Tr A = 1) be the L2-orthogonal projection of f onto Baff, and set δ := ∥f−qA∥L2(Xd) =
+distL2(Xd)(f,Baff). Write A = A+ −A− with A± ⪰ 0 of orthogonal support, and define the
+explicit physical density operator ρ := A+/ Tr(A+) ∈Dd. Then
+distL2(Xd)(f,B+) ≤∥f −qρ∥L2(Xd) ≤δ + (d− 1) δ
+2
+d+1 . (9)
+In particular, whenever γ(F ) > 0, (9) holds with δ≤γ(F )−1/2∥TFf − 1∥L2(G). Moreover, the
+Hölder exponent 2/(d + 1) is sharp in every dimension d≥ 2.
+Proof. Let λ1 ≤ λ2 ≤···≤ λd be the eigenvalues of A with ∑d j=1 λj = 1. If λ1 ≥ 0, then
+A ⪰ 0, ρ = A, and ∥f −qρ∥L2 = δ, so (9) holds trivially. Assume therefore λ1 < 0, and set
+η := −λ1 > 0 and M := λd ≥ (1 + η)/(d− 1) > 0.
+First, we bound the spectral spread η + M = λd − λ1. Write A0 := A − 1 dId with
+eigenvalues ˜λj = λj − 1/d. Choosing an eigenbasis of A, the pushforward of µ under x ↦→
+p = (|x1|2,...,|xd|2) is the uniform probability measure Dirichlet(1,..., 1) on the (d− 1)-
+simplex ∆d−1 = {p≥ 0 : ∑d j=1 pj = 1}, whose second moments are E[p2 i ] = 2/(d(d + 1)) and
+E[pipj] = 1/(d(d + 1)) (i̸= j). Thus, for any Hermitian matrix H with eigenvalues µj,
+∥qH∥2 L2(Xd) = E
+
+
+( d∑
+j=1
+µjpj
+)2
+
+ = (Tr H)2 + Tr(H2) d(d + 1) . (10)
+6
+
+--- Page 7 ---
+Applying (10) to H = A0 (Tr A0 = 0) gives ∥f1∥2 L2 = Tr(A2 0)/(d(d + 1)). On the other hand,
+since 0 ≤f ≤ 1 a.e. and c =
+∫
+fdµ∈ [0, 1], we have f 2 ≤f a.e., so
+∥f1∥2 L2 ≤∥f −c∥2 L2 =
+∫
+Xd
+f 2 dµ−c2 ≤c−c2 ≤ 1 4.
+Hence Tr(A2 0) ≤d(d + 1)/4. Because λ1 < 0 <λd implies 1 ̸= d, Cauchy–Schwarz yields
+η + M = ˜λd − ˜λ1 ≤
+√
+2(˜λ2 d + ˜λ2 1) ≤
+√
+2 Tr(A2 0) ≤
+√
+d(d + 1)
+2 . (11)
+Second, we lower-bound δ2 in terms of η. For every p∈ ∆d−1,
+qA(x) = −ηp1 +
+d∑
+j=2
+λjpj ≤−ηp1 + M(1 −p1) = M − (η + M)p1.
+Let p∗ := M/(η + M) ∈ (0, 1) and a := 1 −p∗ = η/(η + M). On {p1 ≥ p∗}, we have
+qA(x) ≤−(η + M)(p1 −p∗) ≤ 0. Since f ≥ 0 a.e., |f(x) −qA(x)|≥ (η + M)(p1 −p∗) a.e. on
+{p1 ≥p∗}. The marginal distribution of p1 on ∆d−1 has density (d− 1)(1 −p1)d−2 dp1 on [0, 1].
+Substituting u = 1 −p1 = as gives
+δ2 ≥ (η + M)2
+∫ 1
+p∗
+(p1 −p∗)2(d− 1)(1 −p1)d−2 dp1
+= (η + M)2ad+1(d− 1)
+∫ 1
+0
+(1 −s)2sd−2 ds
+= (η + M)2ad+1(d− 1)
+( 1
+d− 1 − 2 d + 1 d + 1 ) = 2 ηd+1 d(d + 1) (η + M)d−1 .
+Inserting (11) produces
+δ2 ≥ 2 ηd+1
+d(d + 1)
+(
+d(d + 1)/2
+)(d−1)/2 =
+( 2
+d(d + 1)
+)d+1
+2
+ηd+1, hence η≤
+√
+d(d + 1)
+2 δ
+2
+d+1 .
+Third, set s− := Tr(A−) = ∑ λj<0 |λj|. Since λd > 0, at most d− 1 eigenvalues are negative,
+so s−≤ (d− 1)η. Furthermore Tr(A+) = 1 + s−≥ 1, and A−ρ = s− 1+s− A+ −A− is traceless
+and Hermitian with orthogonal summands. Since A±⪰ 0 satisfy Tr(A2 ±) ≤ (Tr A±)2, we obtain
+Tr
+(
+(A−ρ)2) = s2 −
+(1 + s−)2 Tr(A2 +) + Tr(A2 −) ≤s2 − + s2 − = 2s2 −.
+Applying (10) to the traceless operator H = A−ρ gives
+∥qA −qρ∥L2(Xd) = ∥A−ρ∥2√ d(d + 1) ≤
+√
+2 s−√
+d(d + 1) ≤
+√
+2(d− 1)√
+d(d + 1) ·
+√
+d(d + 1)
+2 δ
+2
+d+1 = (d− 1) δ
+2
+d+1 .
+The triangle inequality ∥f −qρ∥L2 ≤∥f −qA∥L2 + ∥qA −qρ∥L2 yields (9).
+Finally, to see sharpness of the exponent 2/(d + 1), take Aη = diag(−η, 1+η d−1 ,..., 1+η d−1 ) for
+small η ∈ (0, 1/2) and fη(x) := max(0,qAη(x)) ∈ [0, 1]. Then qAη(x) = M − (η + M)p1 is
+exact, so ∥fη −qAη∥L2 = Θd(η(d+1)/2), whereas for any σ ∈Dd, ⟨e1, (σ−Aη)e1⟩≥η implies
+∥qAη −qσ∥L2 ≥cdη, so distL2 (fη,B+) = Θd(η) = Θd(∥fη −qAη∥2/(d+1) L2 ).
+Next, we show that for bandlimited response fields, averaging over the entire continuous
+unitary group U(d) can be replaced without any loss by a finite measurement orbit forming a
+unitary (2K)-design [11].
+7
+
+--- Page 8 ---
+Proposition 3.5 (Finite unitary (2K)-design exact discretization). Let d≥ 2 and K ≥ 2, and
+let H≤K := ⨁K k=0 Hk be the space of K-bandlimited responses. Let U = {(pℓ,Uℓ)}M ℓ=1 ⊂U(d)
+(pℓ > 0, ∑ ℓpℓ = 1) be any weighted finite unitary (2K)-design. Then for every f ∈H≤K and
+every weighted rank-one seed F,
+M∑
+ℓ=1
+pℓ
+⏐⏐(TFf)(Uℓ) − 1 ⏐⏐2 = ∥TFf − 1∥2 L2(G). (12)
+Consequently, if γK(F ) > 0, every real f ∈H≤K satisfies
+distL2(Xd)(f,Baff) ≤γK(F )−1/2
+(M∑
+ℓ=1
+pℓ
+⏐⏐(TFf)(Uℓ) − 1 ⏐⏐2
+)1/2
+,
+with sharp constant γK(F )−1/2, and if 0 ≤ f ≤ 1, Theorem 3.4 holds verbatim with the
+finite-orbit defect.
+Proof. Every f ∈H≤K is the restriction to unit vectors of a homogeneous polynomial of
+bidegree at most (K,K) in (x, ¯x). Hence for each fixed ray xi, U ↦→f(Uxi) is a polynomial
+of degree at most K in the matrix entries of U and at most K in the entries of U. Therefore
+U ↦→|(TFf)(U)−1|2 has degree at most (2K, 2K) in (U,U). By definition of a weighted unitary
+(2K)-design [11], the discrete average over U coincides identically with the Haar integral over
+G = U(d), proving (12). The inverse bound and sharpness follow immediately from Theorem 3.3
+restricted to H≤K.
+4 Elementary Non-Asymptotic Jacobi Decay and the High-
+Degree Ceiling
+The decisive global obstruction against overcomplete seeds arises at high harmonic degrees
+rather than from low-order design equations. Rather than invoking asymptotic Darboux
+expansions [14] or general Bernstein-type bounds [7], we establish an exact contiguous identity
+and a completely elementary non-asymptotic decay inequality valid for every d≥ 3, k≥ 0, and
+t∈ [0, 1).
+Lemma 4.1 (Exact contiguous identity and non-asymptotic Jacobi decay). For every integer
+d≥ 3, every k ≥ 0, and every t∈ [0, 1], the normalized zonal Jacobi polynomials satisfy the
+exact contiguous identity
+(1 −t) Qk,d(t) = d− 2 2k + d− 1 ( Qk,d−1(t) −Qk+1,d−1(t) ) . (13)
+Consequently, for all t∈ [0, 1) and k≥ 0:
+|Qk,3(t)|≤ 1 (k + 1)(1 −t), (14)
+|Qk,4(t)|≤ 2 (2k + 3)(1 −t)2
+( 1
+k + 1 + 1 k + 2 ) = 2 (k + 1)(k + 2)(1 −t)2 , (15)
+|Qk,d(t)|≤ (d− 2)! (k + 1)d−2(1 −t)d−2 (∀d≥ 3). (16)
+In particular, limk→∞Qk,d(t) = 0 for every d≥ 3 and t∈ [0, 1).
+Proof. By the standard Gauss hypergeometric representation of P (α,0) k (2t− 1) [14],
+Qk,d(t) = 2F1(−k,k + d− 1; d− 1; 1 −t) =
+k∑
+r=0
+(−1)r
+(
+k
+r
+)
+(k + d− 1)r
+(d− 1)r
+(1 −t)r,
+8
+
+--- Page 9 ---
+where (a)0 := 1 and (a)r := a(a + 1) ··· (a + r− 1). In the difference Qk,d−1(t) −Qk+1,d−1(t),
+the r = 0 terms cancel (1 − 1 = 0). For each 1 ≤r≤k + 1 (using
+( k
+k+1
+)
+= 0), the coefficient of
+(1 −t)r is
+(−1)r
+(d− 2)r
+[( k
+r
+)
+(k + d− 2)r −
+(
+k + 1
+r
+)
+(k + d− 1)r
+]
+.
+Factoring out
+( k
+r−1
+)
+(k + d− 1)r−1/r from the bracket yields the polynomial numerator
+(k−r + 1)(k + d− 2) − (k + 1)(k + d + r− 2) = −r(2k + d− 1).
+Canceling r and using (d− 2)r = (d− 2)(d− 1)r−1, we obtain
+d− 2
+2k + d− 1
+[
+Qk,d−1(t) −Qk+1,d−1(t)
+]
+=
+k+1∑
+r=1
+(−1)r−1
+(
+k
+r− 1
+)
+(k + d− 1)r−1
+(d− 1)r−1
+(1 −t)r
+= (1 −t) Qk,d(t),
+proving (13).
+Since |Qn,2(t)| = |Pn(2t− 1)|≤ 1 for all n ≥ 0 and t ∈ [0, 1] (as noted in the proof of
+Theorem 3.1), setting d = 3 in (13) gives
+|Qk,3(t)|≤ 1 (2k + 2)(1 −t) ( |Qk,2(t)| + |Qk+1,2(t)| ) ≤ 1 (k + 1)(1 −t),
+which is (14). Applying (13) at d = 4 with (14) gives
+|Qk,4(t)|≤ 2 (2k + 3)(1 −t) ( 1 (k + 1)(1 −t) + 1 (k + 2)(1 −t) ) = 2 (k + 1)(k + 2)(1 −t)2 ,
+which is (15) (note the exact cancellation of 2k + 3). Finally, (16) follows by induction on
+d≥ 3: the base case d = 3 is (14), and for d≥ 4, using 2k + d− 1 ≥ 2(k + 1) and k + 2 >k + 1,
+|Qk,d(t)|≤ d− 2 (2k + d− 1)(1 −t) · 2(d− 3)! (k + 1)d−3(1 −t)d−3 ≤ (d− 2)! (k + 1)d−2(1 −t)d−2 .
+Proposition 4.2 (Effective-outcome ceiling with finite-degree rate). Let d≥ 3, and let the
+distinct rays {ys}M s=1 in a weighted rank-one seed F have aggregate weights βs > 0 after
+proportional duplicate effects on the same ray are summed under the homogeneous-response
+ansatz. Then for every k≥ 0,
+⏐⏐⏐⏐⏐gk(F ) − M∑ s=1 β2 s ⏐⏐⏐⏐⏐≤ (d− 2)! (k + 1)d−2 ∑ s̸=r βsβr ( 1 −|⟨ys,yr⟩Cd|2)d−2 , (17)
+and therefore
+lim
+k→∞
+gk(F ) =
+M∑
+s=1
+β2 s. (18)
+In particular, for an outcome-simple equal-trace seed F with N outcomes,
+lim
+k→∞
+gk(F ) = d2 N, γ(F ) ≤ d2 N. (19)
+Proof. Groupingidenticalraysin(6)yieldsgk(F ) = ∑M s=1 β2 s Qk,d(1)+∑ s̸=rβsβrQk,d(|⟨ys,yr⟩|2).
+Since Qk,d(1) = 1 and |⟨ys,yr⟩|2 < 1 for s ̸= r, applying (16) term by term gives (17), and
+letting k→∞ gives (18). For an outcome-simple equal-trace seed, M = N and βs = d/N, so∑
+sβ2 s = N(d/N)2 = d2/N, giving (19).
+Equation (19) imposes a universal all-degree obstruction: increasing the number N of
+distinct equal-trace outcomes strictly lowers the high-degree spectral plateau d2/N, regardless
+of how well conditioned the low-degree moments may be.
+9
+
+--- Page 10 ---
+5 Global Equal-Trace Optimization Across All Dimensions d ≥ 3
+For d≥ 2, let Fd denote the collection of all finite outcome-simple equal-trace rank-one POVM
+seeds in dimension d, modulo unitary equivalence and outcome relabeling, and define
+Γd := sup
+F∈Fd
+γ(F ).
+We begin by recording the forced geometry and exact spectra of the two smallest outcome
+counts N = d and N = d + 1 (see also [5] for projective simplex geometry).
+Lemma 5.1 (Minimal and minimally overcomplete tight frames). Let d ≥ 2 and F =
+{(d/N,xi)}N i=1 ∈Fd. Then N ≥d, and:
+(i) If N = d, then F is an orthonormal basis (with wi = 1). Its complete spectrum is
+gONB k (d) = d
+(
+1 + (d− 1) (−1)k (d+k−2
+k
+)
+)
+, (20)
+and its exact all-degree Born-rigidity gap is attained uniquely at k = 3 (for d≥ 3; and at
+all odd k≥ 3 for d = 2):
+γONB(d) = gONB 3 (d) = d− 6 d + 1. (21)
+(ii) If N = d + 1, then F is, up to unitary and phase equivalence, the regular complex
+projective simplex, with weights d/(d + 1) and constant off-diagonal squared overlap
+|⟨xi,xj⟩Cd|2 = 1/d2 (i̸= j). Its complete spectrum is
+gsimp k (d) = d2 d + 1 ( 1 + dQk,d ( 1 d2 )) , (22)
+and its degree-three value is
+gsimp 3 (d) = (d + 3)(d4 − 4d3 + 7d2 + 2d− 8) d4 . (23)
+Proof. The frame operator ∑N i=1(d/N)Pxi = Id has rank at most N, forcing N ≥ d. Let
+X ∈ Cd×N have unit columns x1,...,xN; tightness is XX∗ = (N/d)Id.
+When N = d, X is square with XX∗ = Id, so X is unitary and {xi}d i=1 is an orthonormal
+basis. All off-diagonal overlaps vanish, and the endpoint value P (d−2,0) k (−1) = (−1)k gives
+Qk,d(0) = (−1)k/ (d+k−2 k ) , proving (20). For even k ≥ 2, gONB k (d) > d. For odd k ≥ 3,
+Pascal absorption (k + 1)
+(d+k−1
+k+1
+)
+= (d + k− 1)
+(d+k−2
+k
+)
+≥ (k + 1)
+(d+k−2
+k
+)
+shows that
+(d+k−2
+k
+)
+is nondecreasing in k (strictly increasing for d≥ 3), so the minimum over all k≥ 2 occurs at
+k = 3:
+gONB 3 (d) = d
+(
+1 − d− 1 (d+1
+3
+)
+)
+= d
+(
+1 − 6 d(d + 1) ) = d− 6 d + 1.
+When N = d + 1, XX∗ = d+1 d Id implies that the Gram matrix Ggram := X∗X equals d+1 d Π,
+where Π is a rank-d orthogonal projection on Cd+1. Let u∈ Cd+1 be a unit vector spanning
+ker Π, so Π = Id+1 −|u⟩⟨u|. The diagonal unit-norm equations 1 = (Ggram)ii = d+1 d (1 −|ui|2)
+force |ui|2 = 1 d+1 for every i. Rephasing the columns of X makes ui = 1/ √ d + 1, whence
+(Ggram)ij = −1/d and |⟨xi,xj⟩|2 = 1/d2 for all i ̸= j. Substituting into (6) gives (22), and
+evaluating the cubic polynomial Q3,d(1/d2) yields (23).
+10
+
+--- Page 11 ---
+5.1 Dimensions d ≥ 5: Unique Optimality of Orthonormal Bases
+Theorem 5.2 (Global equal-trace optimum for d≥ 5). For every complex dimension d≥ 5,
+Γd = d− 6 d + 1. (24)
+The maximizer is unique: equality γ(F ) = Γd holds for F ∈ Fd if and only if F is an
+orthonormal-basis seed (N = d), up to unitary equivalence and outcome relabeling.
+Proof. An orthonormal basis attains d− 6 d+1 by (21). We show every F ∈Fd with N ≥d + 1
+has strictly smaller gap.
+Case N = d + 1. Lemma 5.1(ii) forces F to be the regular projective simplex, so γ(F ) ≤
+gsimp 3 (d). Direct algebraic simplification of (23) and (21) yields
+gsimp 3 (d) −γONB(d) = −(d + 2)(d + 3)(d3 − 5d2 + d + 4) d4(d + 1) . (25)
+Writing d = m+5 with m∈ N, the cubic factor expands with strictly positive integer coefficients:
+d3 − 5d2 + d + 4 = m3 + 10m2 + 26m + 9 > 0.
+Hence gsimp 3 (d) <γONB(d) for every d≥ 5.
+Case N ≥d + 2. Proposition 4.2 gives γ(F ) ≤d2/N ≤d2/(d + 2). Exact simplification
+yields
+d2
+d + 2 −γONB(d) = −2(d2 − 2d− 6) (d + 1)(d + 2) . (26)
+With d = m + 5 (m∈ N), d2 − 2d− 6 = m2 + 8m + 9 > 0, so d2/N <γONB(d) for all d≥ 5
+and N ≥d + 2.
+Thus every overcomplete seed N ≥d + 1 in Fd has strictly smaller gap than an orthonormal
+basis. At N = d, Lemma 5.1(i) gives the claimed uniqueness.
+Corollary 5.3 (Overcompleteness penalty for d ≥ 5). For every d ≥ 5, replacing an
+orthonormal-basis seed (N = d) by any outcome-simple equal-trace rank-one POVM seed
+F ∈Fd with N ≥d + 1 strictly reduces the Born-rigidity gap γ(F ) (and equivalently strictly
+worsens the optimal L2 inverse constant γ(F )−1/2). Quantitatively,
+γ(F ) ≤
+{
+gsimp 3 (d), N = d + 1,
+d2/N, N ≥d + 2,
+and both upper bounds lie strictly below d− 6 d+1 .
+5.2 Dimension d = 4: Exact Unique Optimality of the Regular 5-Simplex
+In d = 4, the quadratic comparison (26) still eliminates every N ≥ 6 = d + 2 against
+γONB(4) = 14/5 (since 16/6 = 8/3 < 14/5), whereas the cubic comparison (25) reverses sign
+(d3 − 5d2 + d + 4 = −8 < 0 at d = 4). Using our elementary non-asymptotic bound (15), we
+solve dimension d = 4 completely.
+Theorem 5.4 (Exact global optimum in dimension d = 4). In dimension d = 4, the regular
+complex projective 5-simplex (N = 5) is the unique global maximizer in F4, with exact all-degree
+Born-rigidity gap attained at degree k = 6:
+Γ4 = γsimp(4) = gsimp 6 (4) = 22018975 7340032 ≈ 2.99984728 > 14 5 = γONB(4). (27)
+11
+
+--- Page 12 ---
+Proof. We partition F4 by outcome count N ≥ 4:
+• For N = 4, Lemma 5.1(i) forces an orthonormal basis with γONB(4) = 14/5 = 2.8.
+• For N ≥ 6, Proposition 4.2 gives γ(F ) ≤ 16/N ≤ 16/6 = 8/3 < 14/5 < 22018975/7340032.
+• For N = 5, Lemma 5.1(ii) forces the regular 5-simplex, whose spectrum is gsimp k (4) = 16
+5
+(
+1 + 4Qk,4(1/16)
+)
+. Applying the non-asymptotic bound (15) at t = 1/16 (1 −t = 15/16)
+gives, for every k≥ 11,
+gsimp k (4) ≥ 16 5 ( 1 − 8 (k + 1)(k + 2)(15/16)2 ) = 16 5 − 32768 1125 (k + 1)(k + 2).
+Since the right-hand side is strictly increasing in k, at k = 11 we have
+gsimp k (4) ≥ 16 5 − 32768 1125 · 12 · 13 = 131849 43875 ≈ 3.013288 > 22018975 7340032 = gsimp 6 (4) (∀k≥ 11).
+Direct exact rational evaluation of gsimp k (4) on the remaining nine degrees 2 ≤ k ≤ 10
+(machine-checked in Lean 4) confirms gsimp k (4) ≥gsimp 6 (4) = 22018975/7340032 for every
+k ∈ {2,..., 10}, with strict inequality for k ̸= 6 (the three smallest values are g6 =
+22018975/7340032 ≈ 2.99985, g4 = 1563/512 ≈ 3.05273, and g3 = 49/16 = 3.0625).
+Hence γsimp(4) = 22018975/7340032 strictly exceeds both γONB(4) = 14/5 and every N ≥ 6
+seed, proving uniqueness up to unitary equivalence and outcome relabeling.
+5.3 Dimension d = 3: Forced N = 5 Outcome Count and Sharp Transition at
+d = 5
+In dimension d = 3, the orthonormal basis gives γONB(3) = 3/2, while the high-degree ceilings
+at N = 4, 5, 6 are 9/4 = 2.25, 9/5 = 1.8, and 9/6 = 3/2. Remarkably, not only does the regular
+4-simplex strictly beat the orthonormal basis, but an explicit 5-outcome equal-trace tight frame
+strictly beats the regular 4-simplex as well.
+Theorem 5.5 (Dimension d = 3 simplex gap, forced N = 5 outcome count, and sharp
+transition). In dimension d = 3:
+(i) The regular projective 4-simplex (N = 4) has exact all-degree gap attained at degree k = 4:
+γsimp(3) = gsimp 4 (3) = 77 45 ≈ 1.711111 > 3 2 = γONB(3). (28)
+Consequently, every equal-trace seed with N = 3 or N ≥ 6 satisfies γ(F ) ≤ 3/2 < 77/45
+and is strictly suboptimal.
+(ii) Let u1 = (−1,−2, 3), u2 = (2, 3, 1), u3 = (1,−2,−3), u4 = (1, 3,−2), u5 = (−3,−2, 1) ∈
+Z3, which satisfy ∥ui∥2 = 14, ∑5 i=1 ui = 0, and ui ·uj < 14 for i ̸= j. The Naimark
+complement in C3 of the 5-ray qubit tight frame with Bloch vectors vi = ui/ √ 14 ∈ S2
+defines an outcome-simple equal-trace seed F⋆ 3,5 = {(3/5,xi)}5 i=1 ∈F3 with exact rational
+pairwise squared overlaps
+|⟨xi,xj⟩C3 |2 = 2 9 ( 1 + ui ·uj 14 ) (i̸= j), (29)
+whose exact all-degree gap is attained at degree k = 12 and satisfies
+γ(F⋆ 3,5) = g12(F⋆ 3,5) ≈ 1.74657503 > 77 45. (30)
+Therefore 77 45 < 1.746575 < Γ3 ≤ 9 5 , and every global maximizer (indeed every F ∈F3
+with γ(F ) > 77/45) necessarily has N = 5 outcomes.
+12
+
+--- Page 13 ---
+Table 1: Exact equal-trace Born-rigidity phase diagram across dimensions d≥ 2 (all values
+verified in exact rational arithmetic).
+d γONB(d) γsimp(d) (argmin k) N ≥d + 2 ceiling Optimal N ∗(d) Global maximizer in Fd
+2 0 (odd k) 9/16 = 0.5625 (k = 4) oscillatory — ONB fails; trine beats ONB
+3 3/2 = 1.5 77/45 ≈ 1.7111 (k = 4) 9/N (9/6 = 1.5) N ∗(3) = 5 F⋆ 3,5: 1.7466 < Γ3 ≤ 1.8
+4 14/5 = 2.8 22018975/7340032 ≈ 2.99985 (k = 6) 16/N ≤ 8/3 N ∗(4) = 5 Unique: regular 5-simplex
+5 4 gsimp 3 = 2416/625 = 3.8656 (k = 3) 25/N ≤ 25/7 N ∗(5) = 5 Unique: ONB (Γ5 = 4)
+6 36/7 ≈ 5.1429 gsimp 3 = 43/9 ≈ 4.7778 (k = 3) 36/N ≤ 9/2 N ∗(6) = 6 Unique: ONB (Γ6 = 36/7)
+d≥ 5 d− 6 d+1 ≤gsimp 3 (d) <γONB(d) ≤ d2 d+2 <γONB(d) N ∗(d) = d Unique: ONB (Γd = d− 6 d+1 )
+(iii) Combining Theorems 5.2, 5.4, and parts (i)–(ii) with the qubit case d = 2 (γONB(2) =
+0 < 9/16 = γtrine(2)), d = 5 is the exact sharp threshold dimension at which orthonormal
+bases maximize γ(F ) over Fd.
+Proof. Part (i). For the regular 4-simplex (t = 1/9, 1 −t = 8/9), (14) gives for every k≥ 14:
+gsimp k (3) ≥ 9 4 ( 1 − 3 (k + 1)(8/9) ) = 9 4 − 243 32(k + 1) ≥ 9 4 − 243 32 · 15 = 279 160 = 1.74375 > 77 45.
+Exact rational evaluation of gsimp k (3) for 2 ≤ k ≤ 13 (machine-checked in Lean 4) confirms
+gsimp 4 (3) = 77/45 and gsimp k (3) ≥ 77/45 on all 2 ≤k ≤ 13. For N ≥ 6, Proposition 4.2 gives
+γ(F ) ≤ 9/N ≤ 3/2 < 77/45.
+Part (ii). Because vi = ui/
+√
+14 ∈ S2 satisfy ∑5 i=1 vi = 0, the rank-one qubit projectors
+Pyi = 1 2 (I2 + vi ·σ) satisfy ∑5 i=1 2 5 Pyi = I2. Let Y ∈ C2×5 have unit columns y1,...,y5, so
+YY∗ = 5 2 I2 and Q := 2 5 Y∗Y is a 5 × 5 rank-2 orthogonal projection with diagonal entries
+Qii = 2/5. Its Naimark complement Π := I5 −Q is a 5 × 5 rank-3 orthogonal projection
+with diagonal entries Πii = 3/5. Factoring 5 3 Π = X∗X with X ∈ C3×5 yields five unit vectors
+x1,...,x5 ∈ C3 satisfying XX∗ = 5 3 I3 (i.e., ∑5 i=1 3 5 Pxi = I3) and off-diagonal overlaps
+|⟨xi,xj⟩C3 |2 =
+(5
+3
+)2
+|Qij|2 = 4 9|⟨yi,yj⟩C2 |2 = 2 9(1 + vi ·vj) = 2 9 ( 1 + ui ·uj 14 ) < 4 9 < 1,
+confirming outcome simplicity. Applying (17) with d = 3 and βs = 3/5 yields
+gk(F⋆ 3,5) ≥ 9 5 − Ctail k + 1, Ctail := 18 25 ∑ 1≤i<j≤5 1 1 −tij = 666931953 75361000 < 8.85.
+For all k ≥ 99, 9 5 − Ctail k+1 ≥ 9 5 − 666931953 7536100000 > 77 45 (as 4 · 75361000 · 100 > 45 · 666931953).
+Exact rational evaluation of gk(F⋆ 3,5) via the recurrence (13) on 2 ≤ k ≤ 166 (certified in
+src/exact_verify.py) confirms gk(F⋆ 3,5) > 77/45 for every 2 ≤ k ≤ 98 and identifies the
+exact global minimum at k = 12 (γ(F⋆ 3,5) = g12(F⋆ 3,5) ≈ 1.74657503), since 9 5 − Ctail 167 >g12(F⋆ 3,5)
+certifies all k≥ 166.
+Part (iii). At d = 2, (20) gives gONB k (2) = 2(1 + (−1)k) = 0 for all odd k, whereas the
+trine (N = 3 regular simplex, t = 1/4) has γtrine(2) = gtrine 4 (2) = 9/16 > 0 (see [3]). Together
+with parts (i)–(ii) and Theorems 5.2 and 5.4, orthonormal bases are strictly suboptimal for
+d∈{2, 3, 4} and uniquely optimal for all d≥ 5.
+6 Projective Designs Are Rigidity Nulls
+The global optimizer theorems point in the exact opposite direction from standard state-
+tomography optimality criteria [13, 10, 4, 12].
+13
+
+--- Page 14 ---
+2 4 6 8 10 12 14 16 18 20
+Projective harmonic degree k
+0
+1
+2
+3
+4
+5
+Squared singular value gk(F)
+(a) d = 3: N = 5 witness beats simplex & ONB
+ONB (N = 3)
+Regular simplex (N = 4)
+Witness F ⋆ 3, 5 (N = 5)
+SIC 2-design (N = 9, g2 = 0)
+Ceiling d2/(d + 2) = 9/5
+2 4 6 8 10 12 14 16 18 20
+Projective harmonic degree k
+0
+1
+2
+3
+4
+5
+6
+Squared singular value gk(F)
+(b) d = 4: Regular 5-simplex uniquely optimal
+ONB (N = 4)
+Regular simplex (N = 5)
+SIC 2-design (N = 16, g2 = 0)
+Ceiling d2/(d + 2) = 16/6
+2 4 6 8 10 12 14 16 18 20
+Projective harmonic degree k
+0
+1
+2
+3
+4
+5
+6
+7
+Squared singular value gk(F)
+(c) d = 5: Sharp transition — ONB uniquely optimal
+ONB (N = 5)
+Regular simplex (N = 6)
+SIC 2-design (N = 25, g2 = 0)
+Ceiling d2/(d + 2) = 25/7
+2 4 6 8 10 12 14 16 18 20
+Projective harmonic degree k
+0
+1
+2
+3
+4
+5
+6
+7
+8
+Squared singular value gk(F)
+(d) d = 6: ONB dominates all overcomplete seeds
+ONB (N = 6)
+Regular simplex (N = 7)
+SIC 2-design (N = 36, g2 = 0)
+Ceiling d2/(d + 2) = 36/8
+Figure 1: Exact projective-harmonic singular spectra gk(F ) (2 ≤k ≤ 20) across dimensions
+d = 3, 4, 5, 6, comparing orthonormal bases (N = d), regular (d + 1)-simplices (N = d + 1), the
+explicit d = 3,N = 5 witness F⋆ 3,5, and SIC-POVM projective 2-designs (g2 = 0). Dotted lines
+mark γONB(d) and dash-dotted lines mark the N ≥d + 2 ceiling d2/(d + 2); highlighted dots
+identify the exact all-degree minimum of each seed.
+Proposition 6.1 (Projective t-design obstruction). Let d ≥ 2, let F = {(wi,xi)}N i=1 be a
+weighted rank-one seed, and set pi := wi/d so that ∑N i=1 pi = 1. If the weighted ray distribution
+{(pi,xi)}N i=1 is a complex projective t-design (t≥ 1), then
+gk(F ) = 0 for all 1 ≤k≤t.
+In particular, every weighted complex projective 2-design has g2(F ) = 0 and therefore γ(F ) = 0.
+Proof. A weighted complex projective t-design integrates every polynomial of bidegree at
+most (t,t) on CPd−1 identically to the invariant measure µ [13]. For every 1 ≤ k ≤ t and
+every h∈Hk, h is a polynomial of bidegree (k,k) orthogonal to H0, so
+∫
+Xd hdµ = 0. Hence ∑N
+i=1 wih(xi) = d∑N i=1 pih(xi) = d ∫ Xd hdµ = 0. In the notation of Theorem 3.1, ⟨mk,h⟩L2 = 0
+for all h∈Hk, whence mk = 0 and gk(F ) = ∥mk∥2 L2 /Dk,d = 0.
+SIC-POVMs(in everydimensionwhere they exist)are tightcomplex projective 2-designs [13],
+and complete sets of d + 1 mutually unbiased bases (when they exist, e.g. for prime-power d)
+form weighted projective 2-designs [10]. Both families maximize tomographic completeness
+stability [12], yet both possess a non-Born degree-2 nullspace H2 ⊂ ker TF and therefore have
+γ(F ) = 0 (illustrated in Figure 1).
+14
+
+--- Page 15 ---
+2 3 4 5 6 7 8 9 10 11 12
+Hilbert-space dimension d
+0
+2
+4
+6
+8
+10
+12
+All-degree Born-rigidity gap γ(F)
+(a) Exact phase transition across dimension d
+Overcomplete wins (d ≤ 4)
+ONB uniquely optimal (d ≥ 5)
+ONB γONB(d) = d − 6 d + 1
+Regular (d + 1)-simplex (gsimp k * )
+N ≥ d + 2 ceiling d2/(d + 2)
+d = 3, N = 5 witness F ⋆ 3, 5 (1.7466)
+10−5 10−4 10−3 10−2 10−1
+Affine L2 defect δ = ‖f − qA‖L2(Xd)
+10−3
+10−2
+10−1
+100
+Physical Born-cone distance ‖f − qρ‖L2(Xd)
+(b) Positivity repair: ‖f − qρ‖L2 vs affine defect δ
+Thm 3.4 bound (d = 3)
+Thm 3.4 bound (d = 4)
+Thm 3.4 bound (d = 5)
+Thm 3.4 bound (d = 6)
+Realized cap f = (qA) +  (exact slope 2 d + 1)
+Figure 2: (a) Dimension-by-dimension Born-rigidity phase diagram (d = 2,..., 12), showing
+the sharp phase transition at d = 5 between overcomplete optimality (d≤ 4: trine at d = 2,
+N = 5 witness F⋆ 3,5 at d = 3, unique regular 5-simplex at d = 4) and unique orthonormal-basis
+optimality (d≥ 5). (b) Quantitative positivity-repair upper bound δ + (d− 1)δ2/(d+1) from
+Theorem 3.4 (solid curves) compared against the exact realized negative-cap family fη = (qAη)+
+(dashed curves), confirming the sharp scaling slope 2/(d + 1) across d = 3, 4, 5, 6.
+7 Scope Boundaries, Unequal Weights, and Open Problems
+7.1 Dimensional Phase Transition Summary
+Table 1 and Figure 2(a) summarize the exact equal-trace phase diagram across all dimensions
+d≥ 2. Every dimension d≥ 4 is now completely solved: N∗(4) = 5 (regular 5-simplex) and
+N∗(d) = d (orthonormal basis) for all d≥ 5. In d = 3, the optimal outcome count is pinned
+down to N∗(3) = 5, with 1.746575 < Γ3 ≤ 1.8; determining the exact global maximizer within
+the N = 5 equal-trace tight-frame manifold in C3 (parameterized via Naimark complements by
+5-vector zero-sum configurations on S2) remains an attractive finite-dimensional open problem.
+7.2 Outcome Refinements and Duplicate Rays
+Remark 7.1 (Duplicate rays). Under the homogeneous-response ansatz p(wPx) = wf(x),
+proportional duplicate effects on the same ray coarsen operationally by summing their weights.
+Uniformly splitting every orthonormal-basis effect into m identical copies of weight 1/m
+reproduces the same operator TF with md outcomes, which would make literal uniqueness
+by outcome count vacuous. Theorems 5.2 and 5.4 are therefore stated on outcome-simple
+representatives. Labeled refinements with context-dependent or non-homogeneous response
+rules lie outside the present model [8]. For any seed with duplicates inside the homogeneous
+model, Proposition 4.2 shows that the high-degree plateau is ∑ sβ2 s, where βs are the aggregate
+ray weights.
+7.3 Unequal Weights and Local Instability of ONB Splittings
+Theorem 3.1, Theorem 3.3, Theorem 3.4, and Proposition 4.2 hold for arbitrary positive weights
+wi > 0, whereas Theorems 5.2–5.5 restrict to equal-trace seeds (wi = d/N). Since every ray in
+a rank-one POVM obeys 0 <βs ≤ 1 and ∑ sβs = d, the high-degree ceiling satisfies ∑ sβ2 s ≤d
+with equality only at an orthonormal basis (βs = 1). However, an unequal-weight overcomplete
+seed can have a ceiling ∑ sβ2 s lying strictly between d− 6 d+1 and d: for example, keeping d− 2
+15
+
+--- Page 16 ---
+orthonormal rays of weight 1 and splitting the remaining 2D subspace into a 3-ray POVM of
+weights (1 −ε, 1 −ε, 2ε) (ε∈ (0, 1/2)) yields ceiling d− 4ε + 6ε2 >d− 6 d+1 for small ε> 0.
+Remark 7.2 (First-order degree-three penalty under 2D ONB splitting). Consider the unequal-
+weight family Fε (N = d + 1) obtained by keeping e1,...,ed−2 with weight 1 and placing three
+unit rays x1,x2,x3 in span(ed−1,ed) with weights (1 −ε, 1 −ε, 2ε), whose 2D Bloch balance
+forces squared overlaps t12 = ε2/(1 −ε)2 and t13 = t23 = (1 − 2ε)/(2(1 −ε)). Exact symbolic
+differentiation of g3(Fε) at ε = 0+ yields, for every d≥ 2,
+d
+dεg3(Fε)
+⏐⏐⏐⏐
+ε=0+
+= −3(d− 2)(d + 2)(d + 3) d(d− 1)(d + 1) .
+For every d≥ 3 this first-order slope is strictly negative, showing that infinitesimal 2D unequal-
+weight splittings strictly decrease g3 below γONB(d). Nevertheless, global optimization over all
+unequal-weight rank-one POVM seeds in d≥ 5 remains open.
+7.4 Operational Scope
+The inverse stability inequalities (8) and (9) assume the complex projective event space CPd−1,
+rank-one effects, the homogeneous scaling rule p(wPx) = wf(x), and normalization over the
+full U(d)-orbit (or a finite unitary (2K)-design on H≤K by Proposition 3.5). They do not
+derive Hilbert space, Lüders state update, tensor-product composition, relativistic causality, or
+intrinsic randomness. Note also that while Theorem 3.4 repairs finite L2 defects to a physical
+density operator ρ∈Dd, the sharp dimensional Hölder exponent 2/(d + 1) degrades in high
+dimension unless additional regularity (such as a uniform L∞ or bandlimited norm bound) is
+assumed on f.
+8 Formal Verification, Symbolic Replay, and Reproducibility
+All code, Lean 4 proofs, exact certificates, figures, and continuous-integration tests are perma-
+nently archived in the public MIT repository
+https://github.com/lluiseriksson/orthogonal-povm-born-rigidity-v2 (release tag
+v1.0.0)
+and permanently linked from the canonical AIRR record:
+https://airr.science/papers/ARR-2026-0DZQ2WNKPW8GCTPA/
+To maintain strict transparency regarding what is machine-checked versus proved analyti-
+cally, Table 2 delineates the exact verification boundary:
+1. Standalone zero-Mathlib Lean 4.36.0 (lean/BornRigidity.lean,
+lean/AuditAxioms.lean): Compiles cleanly under lean -DwarningAsError=true
+with 16 audited theorems, 0 sorry, 0 warnings, 0 native_decide, and 0 custom
+axioms (only standard core Lean axioms propext, Quot.sound, Classical.choice,
+or zero axioms). It formally verifies the contiguous numerator identity, the harmonic
+dimension formula (3), the ONB denominator monotonicity
+(d+1
+3
+)
+≤
+(d+k−2
+k
+)
+, the shifted
+positive-integer polynomials for (25)–(26) across all d≥ 5, the exact rational d = 4 simplex
+spectrum on 0 ≤k≤ 10 plus the universal tail inequality for all k≥ 11, the exact rational
+d = 3 simplex spectrum on 0 ≤k≤ 13 plus the tail inequality for all k≥ 14, the R = 14
+integer-Bloch witness validity and tail certificate for all k≥ 99, the d = 2 trine and SIC
+2-design zeros, and the exact positivity-repair constant cancellation.
+16
+
+--- Page 17 ---
+Table 2: Verification coverage separating standalone Lean 4.36.0 kernel proofs, zero-float SymPy
+replay, and analytic proofs.
+Result / Component Verification Layer Artifact / Scope
+L2(CPd−1) decomposition, Schur orthog. (Thms 3.1, 3.3) Analytic + Haar MC check Sections 2–3; diagnostics.json
+Positivity repair (Thm 3.4) Analytic + SymPy Beta + Lean const positivity_repair_constant_cancellation
+Finite unitary (2K)-design (Prop. 3.5) Analytic + 60-elem. 5-design check Section 3; diagnostics.json
+Contiguous Jacobi identity & decay (Lem. 4.1) Analytic + Lean 4 + SymPy contiguous_numerator_identity
+Global d≥ 5 ONB optimum (Thm 5.2) Lean 4 (∀d≥ 5) + SymPy simplex_cubic_pos_d_ge_5, ceiling_quad_pos_d_ge_5
+Exact d = 4 simplex optimum (Thm 5.4) Lean 4 (k≤ 10 & ∀k≥ 11) + SymPy d4_simplex_finite_degrees, d4_simplex_tail_all_k_ge_11
+Exact d = 3 simplex & N = 5 witness (Thm 5.5) Lean 4 (simplex, witness, tails) + SymPy d3_simplex_*, witness_d3_n5_*, exact_verify.py
+d = 2 trine & SIC 2-design nulls (Prop. 6.1) Analytic + Lean 4 + SymPy d2_trine_and_sic_2design_zeros
+2. AST-audited zero-float exact Python/SymPy suite (src/exact_verify.py,
+src/ast_zero_float_audit.py): Enforces via abstract syntax tree inspection that zero
+floating-point literals, zero floating-point casts, and zero numerical libraries appear in the
+verification script, while checking every symbolic identity, exact Beta integral, unequal-
+weight slope, and rational spectrum (including 2 ≤ k ≤ 166 for F⋆ 3,5) and emitting
+data/verification_certificates.json.
+3. Deterministic seeded numerical diagnostics (src/generate_figures.py, seed
+20261206): Independently cross-checks Theorem 3.1 via 20,000 Haar-random unitaries in
+U(4) (gONB 2 (4) = 6.0 vs.MC 5.905; gONB 3 (4) = 2.8 vs.MC 2.7627), verifiesProposition3.5on
+the 60-element projective icosahedral unitary 5-design in U(2) (gtrine 2 (2) = 1.000000000000
+exact to 12 digits), and generates Figures 1 and 2. All checks run under pytest -W error.
+4. Analytic core (pen-and-paper): The L2(CPd−1) harmonic decomposition, Schur or-
+thogonality, reproducing-kernel bounds, simplex marginal integral, and continuous Haar
+averages are proved analytically in Sections 2–6 and are not claimed to be mechanized in
+Lean 4.
+9 Discussion and Conclusion
+Three structural conclusions emerge from this analysis. First, quantitative Born rigidity on
+a unitary measurement orbit is governed by an exact all-degree spectral condition number
+γ(F ) = infk≥2 gk(F ), which controls both the sharp affine L2 inverse bound (Theorem 3.3)
+and the unconditional positivity-repaired distance to physical density operators (Theorem 3.4),
+while surviving exact discretization onto finite unitary (2K)-designs for K-bandlimited fields
+(Proposition 3.5). Second, high harmonic degrees impose an elementary non-asymptotic
+outcome-count ceiling γ(F ) ≤d2/N via the exact contiguous Jacobi recurrence (13). Third,
+measurement overcompleteness exhibits a sharp dimensional phase transition and a stark
+separation from state tomography: overcomplete equal-trace frames outperform orthonormal
+bases in dimensions d∈{2, 3, 4}—culminating in the unique global optimality of the regular
+5-simplex at d = 4 and forced N = 5 optimality at d = 3—whereas for every d≥ 5, orthonormal
+bases uniquely maximize all-degree Born rigidity with Γd = d− 6 d+1 . Conversely, weighted
+complex projective 2-designs such as SIC-POVMs and complete MUBs annihilate the entire
+degree-2 harmonic sector and possess zero rigidity gap despite their tomographic optimality.
+Thus no measurement family is universally optimal across operational objectives; the task must
+be specified before declaring a design optimal.
+AI-assistance and author responsibility. Directed by Lluis Eriksson, who verified every
+mathematical statement, proof, and stated scope boundary. AI systems (Google Antigravity)
+assistedwithformalizationinstandaloneLean4.36.0, AST-auditedzero-floatSymPyverification,
+seeded numerical diagnostics, figure generation, and LATEX manuscript preparation.
+17
+
+--- Page 18 ---
+References
+[1] John J. Benedetto, Paul J. Koprowski, and John S. Nolan. A generalization of Gleason’s
+frame function for quantum measurement, 2020.
+[2] Paul Busch. Quantum states and generalized observables: a simple proof of Gleason’s
+theorem. Physical Review Letters, 91(12):120403, 2003.
+[3] Carlton M. Caves, Christopher A. Fuchs, Kiran K. Manne, and Joseph M. Renes. Gleason-
+type derivations of the quantum probability rule for generalized measurements. Foundations
+of Physics, 34(2):193–209, 2004.
+[4] Henry Cohn and Abhinav Kumar. Universally optimal distribution of points on spheres.
+Journal of the American Mathematical Society, 20(1):99–148, 2007.
+[5] Henry Cohn, Abhinav Kumar, and Gregory Minton. Optimal simplices and codes in
+projective spaces. Geometry & Topology, 20(3):1289–1357, 2016.
+[6] Andrew M. Gleason. Measures on the closed subspaces of a Hilbert space. Journal of
+Mathematics and Mechanics, 6(6):885–893, 1957.
+[7] Uffe Haagerup and Henrik Schlichtkrull. Inequalities for Jacobi polynomials. The Ra-
+manujan Journal, 33(2):227–246, 2014.
+[8] Alberto Montina and Stefan Wolf. Generalized Gleason theorem and a finite amount of
+information about the measurement context. Physical Review A, 107(1):012218, 2023.
+[9] Valter Moretti and Davide Pastorello. Generalized complex spherical harmonics, frame
+functions, and Gleason theorem. Annales Henri Poincaré, 14(6):1435–1443, 2013.
+[10] Aidan Roy and Andrew J. Scott. Weighted complex projective 2-designs from bases:
+optimal state determination by orthogonal measurements. Journal of Mathematical
+Physics, 48(7):072110, 2007.
+[11] Aidan Roy and Andrew J. Scott. Unitary designs and codes. Designs, Codes and
+Cryptography, 53(1):13–31, 2009.
+[12] Rakesh Saini, Jukka Kiukas, Daniel Burgarth, and Alexei Gilchrist. Completeness stability
+of quantum measurements. Physical Review A, 113(1):012424, 2026. arXiv:2506.11539.
+[13] Andrew J. Scott. Tight informationally complete quantum measurements. Journal of
+Physics A: Mathematical and General, 39(43):13507–13530, 2006.
+[14] Gábor Szegő. Orthogonal Polynomials, volume 23 of American Mathematical Society
+Colloquium Publications. American Mathematical Society, Providence, RI, 4th edition,
+1975.
+18

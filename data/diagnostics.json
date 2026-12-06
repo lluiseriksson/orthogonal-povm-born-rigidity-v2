@@ -1,0 +1,35 @@
+{
+  "positivity_repair_check": {
+    "d=3": {
+      "sample_delta": 0.001164569143764754,
+      "exact_cap_dist_to_rho": 0.014178161245314604,
+      "thm34_upper_bound": 0.06941613744119669
+    },
+    "d=4": {
+      "sample_delta": 0.0012448340104104956,
+      "exact_cap_dist_to_rho": 0.016788655171335997,
+      "thm34_upper_bound": 0.20786172999360303
+    },
+    "d=5": {
+      "sample_delta": 0.001165884549032558,
+      "exact_cap_dist_to_rho": 0.016899719226938028,
+      "thm34_upper_bound": 0.422162405524798
+    },
+    "d=6": {
+      "sample_delta": 0.0009936040148487587,
+      "exact_cap_dist_to_rho": 0.01578771573479985,
+      "thm34_upper_bound": 0.694468841500041
+    }
+  },
+  "haar_and_design_check": {
+    "seed": 20261206,
+    "haar_mc_samples": 20000,
+    "d4_onb_g2_exact": 6.0,
+    "d4_onb_g2_mc": 5.905,
+    "d4_onb_g3_exact": 2.8,
+    "d4_onb_g3_mc": 2.7627,
+    "icosahedral_5design_size": 60,
+    "d2_trine_g2_exact": 1.0,
+    "d2_trine_g2_icosahedral_5design": 1.0
+  }
+}

@@ -1,0 +1,18 @@
+import BornRigidity
+
+#print axioms BornRigidity.contiguous_numerator_identity
+#print axioms BornRigidity.onb_denom_min_at_three
+#print axioms BornRigidity.harmonic_dimension_identity
+#print axioms BornRigidity.simplex_cubic_pos_d_ge_5
+#print axioms BornRigidity.ceiling_quad_pos_d_ge_5
+#print axioms BornRigidity.overcomplete_ceiling_mono
+#print axioms BornRigidity.d4_strict_ordering
+#print axioms BornRigidity.d4_simplex_finite_degrees
+#print axioms BornRigidity.d4_simplex_tail_all_k_ge_11
+#print axioms BornRigidity.d3_strict_ordering
+#print axioms BornRigidity.d3_simplex_finite_degrees
+#print axioms BornRigidity.d3_simplex_tail_all_k_ge_14
+#print axioms BornRigidity.witness_d3_n5_frame_validity
+#print axioms BornRigidity.witness_d3_n5_tail_all_k_ge_99
+#print axioms BornRigidity.positivity_repair_constant_cancellation
+#print axioms BornRigidity.d2_trine_and_sic_2design_zeros
